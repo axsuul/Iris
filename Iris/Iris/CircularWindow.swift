@@ -65,14 +65,7 @@ class CircularWindow: NSWindow {
 
     func show() {
         self.orderFrontRegardless()
-        // The floating window need not take focus, so resigning key status misses outside clicks.
-        if outsideClickMonitor == nil {
-            outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
-                matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
-            ) { [weak self] _ in
-                self?.hide()
-            }
-        }
+        updateClickMonitor()
         cameraManager.startSession()
 
         // Apply mirror setting
@@ -80,12 +73,27 @@ class CircularWindow: NSWindow {
     }
 
     func hide() {
-        if let outsideClickMonitor {
-            NSEvent.removeMonitor(outsideClickMonitor)
-            self.outsideClickMonitor = nil
-        }
         self.orderOut(nil)
+        updateClickMonitor()
         cameraManager.stopSession()
+    }
+
+    func updateClickMonitor() {
+        guard isVisible && PreferencesManager.shared.hideOnClick else {
+            if let outsideClickMonitor {
+                NSEvent.removeMonitor(outsideClickMonitor)
+                self.outsideClickMonitor = nil
+            }
+            return
+        }
+
+        // The floating window need not take focus, so resigning key status misses outside clicks.
+        guard outsideClickMonitor == nil else { return }
+        outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
+            matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+        ) { [weak self] _ in
+            self?.hide()
+        }
     }
 
     override func sendEvent(_ event: NSEvent) {
@@ -93,7 +101,7 @@ class CircularWindow: NSWindow {
         switch event.type {
         case .leftMouseDown, .rightMouseDown, .otherMouseDown:
             let point = circularView.convert(event.locationInWindow, from: nil)
-            if !circularView.containsMirror(point) {
+            if PreferencesManager.shared.hideOnClick && !circularView.containsMirror(point) {
                 hide()
                 return
             }
