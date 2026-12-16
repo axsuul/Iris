@@ -1,7 +1,6 @@
 import Cocoa
 import AVFoundation
 import ServiceManagement
-import Sparkle
 
 // MARK: - Menu Bar Icon Styles
 enum MenuBarIconStyle: Int, CaseIterable {
@@ -37,7 +36,6 @@ class MenuBarController: NSObject {
     private var cameraManager: CameraManager
     private var currentIconStyle: MenuBarIconStyle = .almondEye
     private var hotkeyRecorderPanel: NSPanel?
-    var updaterController: SPUStandardUpdaterController?
 
     // MARK: - Initialization
     init(cameraManager: CameraManager) {
@@ -557,6 +555,15 @@ class MenuBarController: NSObject {
         mirrorItem.state = PreferencesManager.shared.mirrorView ? .on : .off
         menu.addItem(mirrorItem)
 
+        let hideOnClickItem = NSMenuItem(
+            title: "Hide on Click",
+            action: #selector(toggleHideOnClick),
+            keyEquivalent: ""
+        )
+        hideOnClickItem.target = self
+        hideOnClickItem.state = PreferencesManager.shared.hideOnClick ? .on : .off
+        menu.addItem(hideOnClickItem)
+
         menu.addItem(NSMenuItem.separator())
 
         // Launch at login
@@ -581,17 +588,6 @@ class MenuBarController: NSObject {
         menu.addItem(hotkeyMenuItem)
 
         menu.addItem(NSMenuItem.separator())
-
-        // Check for updates (Sparkle)
-        if let updaterController {
-            let updateItem = NSMenuItem(
-                title: "Check for Updates…",
-                action: #selector(SPUStandardUpdaterController.checkForUpdates(_:)),
-                keyEquivalent: ""
-            )
-            updateItem.target = updaterController
-            menu.addItem(updateItem)
-        }
 
         // Quit
         let quitItem = NSMenuItem(
@@ -738,6 +734,10 @@ class MenuBarController: NSObject {
                 }
             }
         }
+    }
+
+    @objc func toggleHideOnClick() {
+        PreferencesManager.shared.hideOnClick.toggle()
     }
 
     @objc func toggleMirrorView() {

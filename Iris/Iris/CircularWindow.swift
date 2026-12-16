@@ -5,6 +5,7 @@ class CircularWindow: NSWindow {
 
     private let circularView: ResizableCircularView
     private var cameraManager: CameraManager
+    private var outsideClickMonitor: Any?
 
     // Menu provider for right-click context menu
     var menuProvider: (() -> NSMenu?)?
@@ -66,6 +67,16 @@ class CircularWindow: NSWindow {
         self.orderFrontRegardless()
         cameraManager.startSession()
 
+        if outsideClickMonitor == nil {
+            outsideClickMonitor = NSEvent.addGlobalMonitorForEvents(
+                matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
+            ) { [weak self] _ in
+                if PreferencesManager.shared.hideOnClick {
+                    self?.hide()
+                }
+            }
+        }
+
         // Apply mirror setting
         circularView.setMirrored(PreferencesManager.shared.mirrorView)
     }
@@ -73,6 +84,11 @@ class CircularWindow: NSWindow {
     func hide() {
         self.orderOut(nil)
         cameraManager.stopSession()
+
+        if let outsideClickMonitor {
+            NSEvent.removeMonitor(outsideClickMonitor)
+            self.outsideClickMonitor = nil
+        }
     }
 
     func setMirrored(_ mirrored: Bool) {
@@ -268,6 +284,8 @@ class ResizableCircularView: CircularContentView {
             mode = .dragging
             dragStartMouseLocation = NSEvent.mouseLocation
             dragStartWindowOrigin = window.frame.origin
+        } else if PreferencesManager.shared.hideOnClick {
+            (window as? CircularWindow)?.hide()
         }
 
         updateCursor()
