@@ -11,6 +11,13 @@ Create a custom NSWindow that displays the camera feed in a circular shape, rema
 - Support window dragging
 - Clean visual appearance
 
+## Outside clicks in this fork
+
+While the mirror is visible, observe mouse presses in other apps without consuming them.
+Hide the window and stop capture even if the camera is still starting. A press in a
+transparent corner also dismisses the mirror. Keep the rim available for resizing,
+the center for dragging, and the menu bar button for toggling and settings.
+
 ## Architecture
 
 ### CircularWindow Class
