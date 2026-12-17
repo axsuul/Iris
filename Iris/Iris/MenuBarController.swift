@@ -97,6 +97,7 @@ class MenuBarController: NSObject {
 
     func setWindow(_ window: CircularWindow) {
         self.circularWindow = window
+        window.statusButton = statusItem?.button
     }
 
     // MARK: - Icon Creation
